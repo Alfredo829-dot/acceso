@@ -4,21 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>Mi Caja — Acceso</title>
+<title>Mi cuenta — Acceso</title>
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%;background:#ffffff;color:#1a1a1a;
     font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
   body{padding:16px;padding-bottom:40px}
-  h1{font-size:1.35rem;margin:0 0 6px;font-weight:700;color:#111}
-  .sub{color:#444;font-size:.92rem;margin:0 0 18px;line-height:1.35}
+  h1{font-size:1.35rem;margin:0;font-weight:700;color:#111}
   .card{width:100%;max-width:440px;margin:0 auto;background:#ffffff;border:1px solid #d0d7de;
     border-radius:16px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
   label{display:block;font-size:.95rem;margin:14px 0 6px;color:#222}
-  input,textarea{width:100%;padding:13px 14px;font-size:16px;border-radius:10px;
+  input{width:100%;padding:13px 14px;font-size:16px;border-radius:10px;
     border:2px solid #1ca9c9;background:#fff;color:#111;outline:none}
-  input:focus,textarea:focus{border-color:#1496b4;box-shadow:0 0 0 3px rgba(28,169,201,.25)}
-  textarea{min-height:64px;resize:vertical}
+  input:focus{border-color:#1496b4;box-shadow:0 0 0 3px rgba(28,169,201,.25)}
   .btn{width:100%;margin-top:14px;padding:14px;font-size:16px;font-weight:700;border:0;
     border-radius:10px;background:#1ca9c9;color:#fff;cursor:pointer}
   .btn:active{transform:scale(.98)}
@@ -26,92 +24,70 @@
   .btn.sec{background:#fff;color:#1ca9c9;border:2px solid #1ca9c9}
   .btn.danger{background:#fff;color:#c5221f;border:2px solid #c5221f}
   .btn.tiny{width:auto;margin:0;padding:8px 12px;font-size:13px;border-radius:8px}
-  .msg{margin-top:14px;font-size:14px;min-height:18px;text-align:center;color:#137333}
+  .msg{margin-top:12px;font-size:14px;min-height:18px;text-align:center;color:#137333}
   .msg.err{color:#c5221f}
-  .msg.warn{color:#b06000}
   .hidden{display:none!important}
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-  .topbar .who{font-size:.85rem;color:#555;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hdr{margin-bottom:8px}
+  .hdr .mail{margin-top:4px;font-size:.95rem;color:#0e738a;word-break:break-all;font-weight:600}
   .list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
   .item{background:#f3fbfd;border:1px solid #b6e4ef;border-radius:12px;padding:14px;width:100%}
   .item .mail{font-weight:600;word-break:break-all;color:#111}
   .item .passrow{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
   .item .pass{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.95rem;
     background:#fff;border:2px solid #1ca9c9;padding:8px 10px;border-radius:8px;flex:1;min-width:120px;word-break:break-all;color:#111}
-  .item .note{margin-top:8px;color:#555;font-size:.9rem;white-space:pre-wrap}
   .item .actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-  .divider{height:1px;background:#d0d7de;margin:20px 0}
-  .hint{font-size:.8rem;color:#666;margin-top:10px;line-height:1.35}
-  .badge{display:inline-block;font-size:.72rem;padding:3px 8px;border-radius:999px;
-    background:#e6f7fb;color:#0e738a;margin-left:6px;vertical-align:middle}
+  .boot{text-align:center;color:#555;padding:40px 16px}
 </style>
 </head>
 <body>
-  <!-- Pantalla desbloqueo / primera vez -->
-  <section id="screen-lock" class="card">
-    <h1>Mi Caja <span class="badge">personal</span></h1>
-    <p class="sub">Guarda tus propios correos y claves. Se cifran en tu cel y se sincronizan en la nube para abrirlas desde cualquier dispositivo.</p>
+  <div id="boot" class="boot">Cargando…</div>
+
+  <section id="screen-lock" class="card hidden">
+    <h1>Mi cuenta</h1>
     <form id="form-lock" autocomplete="off">
       <label for="mainEmail">Correo principal:</label>
       <input id="mainEmail" type="email" required placeholder="tu@correo.com" inputmode="email" autocomplete="username">
       <label for="master">Clave maestra:</label>
-      <input id="master" type="password" required placeholder="la que tú elijas (ej. 1234)" autocomplete="current-password">
+      <input id="master" type="password" required placeholder="la eliges tú" autocomplete="current-password">
       <div id="confirmWrap" class="hidden">
-        <label for="master2">Confirma la clave maestra (primera vez):</label>
+        <label for="master2">Confirma la clave (primera vez):</label>
         <input id="master2" type="password" placeholder="repite la clave" autocomplete="new-password">
       </div>
       <button class="btn" type="submit" id="btnLock">Listo</button>
       <div class="msg" id="lockMsg"></div>
-      <p class="hint">La nube solo guarda un blob cifrado. Sin tu clave maestra nadie puede leer tus claves. Si olvidas la maestra, no hay recuperación.</p>
     </form>
   </section>
 
-  <!-- Vault desbloqueado -->
   <section id="screen-vault" class="card hidden">
-    <div class="topbar">
-      <div>
-        <h1>Mis cuentas</h1>
-        <div class="who" id="who"></div>
-      </div>
-      <button type="button" class="btn tiny sec" id="btnLockNow">Cerrar</button>
+    <div class="hdr">
+      <h1>Mi cuenta</h1>
+      <div class="mail" id="who"></div>
     </div>
-
     <form id="form-add" autocomplete="off">
-      <label for="entryEmail">Correo / usuario:</label>
-      <input id="entryEmail" type="text" required placeholder="cuenta@ejemplo.com">
+      <label for="entryEmail">Nuevo correo:</label>
+      <input id="entryEmail" type="text" required placeholder="cuenta@ejemplo.com" autocomplete="off">
       <label for="entryPass">Contraseña:</label>
       <input id="entryPass" type="text" required placeholder="la clave de esa cuenta" autocomplete="off">
-      <label for="entryNote">Nota (opcional):</label>
-      <input id="entryNote" type="text" placeholder="ej. Netflix, Banco…">
-      <button class="btn" type="submit" id="btnAdd">Guardar en la nube</button>
+      <button class="btn" type="submit" id="btnAdd">Guardar</button>
       <div class="msg" id="addMsg"></div>
     </form>
-
-    <div class="divider"></div>
-    <div id="empty" class="sub">Aún no hay cuentas. Agrega la primera arriba.</div>
     <div class="list" id="list"></div>
   </section>
 
 <script>
 (() => {
-  // Backend: MantleDB (gratis, CORS, sin caducar por inactividad).
-  // El blob en la nube está cifrado; la llave Mantle solo permite leer/escribir el cifrado.
   const MANTLE_NS = "acceso-vault-8ef9a7f4fcdf";
   const MANTLE_KEY = "96f5769f0ff535a7836291c93731b9eb7a32fd2cd469a80eeeed8296e61ff0cf";
   const MANTLE_BASE = `https://mantledb.sh/v2/${MANTLE_NS}`;
   const ITER = 250000;
+  const SESSION = "acceso:session:v1";
   const enc = new TextEncoder();
   const dec = new TextDecoder();
 
-  let state = {
-    mainEmail: "",
-    vaultKey: null,   // CryptoKey AES-GCM
-    salt: null,       // Uint8Array
-    entries: [],      // {id, email, pass, note, created}
-    dirty: false
-  };
+  let state = { mainEmail: "", vaultKey: null, salt: null, entries: [] };
 
   const $ = (id) => document.getElementById(id);
+  const boot = $("boot");
   const lockScreen = $("screen-lock");
   const vaultScreen = $("screen-vault");
 
@@ -130,9 +106,8 @@
   function uid() {
     return crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2));
   }
-  function normEmail(e) {
-    return String(e || "").trim().toLowerCase();
-  }
+  function normEmail(e) { return String(e || "").trim().toLowerCase(); }
+
   async function sha256Hex(text) {
     const dig = await crypto.subtle.digest("SHA-256", enc.encode(text));
     return [...new Uint8Array(dig)].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -143,9 +118,12 @@
       { name: "PBKDF2", salt, iterations: ITER, hash: "SHA-256" },
       base,
       { name: "AES-GCM", length: 256 },
-      false,
+      true,
       ["encrypt", "decrypt"]
     );
+  }
+  async function importRawKey(raw) {
+    return crypto.subtle.importKey("raw", raw, { name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
   }
   async function encryptVault(entries, key) {
     const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -154,9 +132,7 @@
     return { iv: b64(iv), data: b64(ct) };
   }
   async function decryptVault(blob, key) {
-    const iv = unb64(blob.iv);
-    const ct = unb64(blob.data);
-    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(blob.iv) }, key, unb64(blob.data));
     const j = JSON.parse(dec.decode(pt));
     return Array.isArray(j.entries) ? j.entries : [];
   }
@@ -173,25 +149,17 @@
   async function cloudPut(path, obj) {
     const r = await fetch(`${MANTLE_BASE}/${path}`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Mantle-Key": MANTLE_KEY
-      },
+      headers: { "Content-Type": "application/json", "X-Mantle-Key": MANTLE_KEY },
       body: JSON.stringify(obj)
     });
     if (!r.ok) throw new Error("No pude guardar en la nube (" + r.status + ")");
-    // Lectura pública del cifrado (sigue ilegible sin clave maestra)
     try {
       await fetch(`https://mantledb.sh/v2/visibility/${MANTLE_NS}/${path}`, {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Mantle-Key": MANTLE_KEY
-        },
+        headers: { "Content-Type": "application/json", "X-Mantle-Key": MANTLE_KEY },
         body: JSON.stringify({ public_read: true })
       });
-    } catch (_) { /* no crítico */ }
-    return true;
+    } catch (_) {}
   }
 
   function setMsg(el, text, kind) {
@@ -199,7 +167,30 @@
     el.className = "msg" + (kind ? " " + kind : "");
   }
 
+  async function saveSession() {
+    const raw = new Uint8Array(await crypto.subtle.exportKey("raw", state.vaultKey));
+    const pack = {
+      email: state.mainEmail,
+      salt: b64(state.salt),
+      key: b64(raw),
+      iter: ITER
+    };
+    localStorage.setItem(SESSION, JSON.stringify(pack));
+  }
+  function clearSession() {
+    try { localStorage.removeItem(SESSION); } catch (_) {}
+  }
+  async function loadSession() {
+    const raw = localStorage.getItem(SESSION);
+    if (!raw) return null;
+    const pack = JSON.parse(raw);
+    if (!pack || !pack.email || !pack.salt || !pack.key) return null;
+    const key = await importRawKey(unb64(pack.key));
+    return { email: normEmail(pack.email), salt: unb64(pack.salt), key };
+  }
+
   function showLock() {
+    boot.classList.add("hidden");
     vaultScreen.classList.add("hidden");
     lockScreen.classList.remove("hidden");
     state.vaultKey = null;
@@ -207,10 +198,9 @@
     state.salt = null;
     $("master").value = "";
     $("master2").value = "";
-    $("confirmWrap").classList.add("hidden");
   }
-
   function showVault() {
+    boot.classList.add("hidden");
     lockScreen.classList.add("hidden");
     vaultScreen.classList.remove("hidden");
     $("who").textContent = state.mainEmail;
@@ -225,33 +215,22 @@
 
   function renderList() {
     const list = $("list");
-    const empty = $("empty");
     list.innerHTML = "";
-    if (!state.entries.length) {
-      empty.classList.remove("hidden");
-      return;
-    }
-    empty.classList.add("hidden");
     state.entries.slice().reverse().forEach((e) => {
       const div = document.createElement("div");
       div.className = "item";
-      div.dataset.id = e.id;
+      const mail = document.createElement("div");
+      mail.className = "mail";
+      mail.textContent = e.email;
       const shown = document.createElement("div");
       shown.className = "pass";
       shown.textContent = mask(e.pass);
       shown.dataset.real = "0";
-
-      const mail = document.createElement("div");
-      mail.className = "mail";
-      mail.textContent = e.email;
-
       const passrow = document.createElement("div");
       passrow.className = "passrow";
       passrow.appendChild(shown);
-
       const actions = document.createElement("div");
       actions.className = "actions";
-
       const btnShow = document.createElement("button");
       btnShow.type = "button";
       btnShow.className = "btn tiny sec";
@@ -267,7 +246,6 @@
           btnShow.textContent = "Ocultar";
         }
       });
-
       const btnCopy = document.createElement("button");
       btnCopy.type = "button";
       btnCopy.className = "btn tiny sec";
@@ -282,13 +260,12 @@
           setTimeout(() => { btnCopy.textContent = "Copiar"; }, 1200);
         }
       });
-
       const btnDel = document.createElement("button");
       btnDel.type = "button";
       btnDel.className = "btn tiny danger";
       btnDel.textContent = "Borrar";
       btnDel.addEventListener("click", async () => {
-        if (!confirm("¿Borrar esta cuenta de tu caja?")) return;
+        if (!confirm("¿Borrar esta cuenta?")) return;
         state.entries = state.entries.filter(x => x.id !== e.id);
         try {
           await persist();
@@ -297,15 +274,8 @@
           setMsg($("addMsg"), err.message || "Error al borrar", "err");
         }
       });
-
       actions.append(btnShow, btnCopy, btnDel);
       div.append(mail, passrow, actions);
-      if (e.note) {
-        const note = document.createElement("div");
-        note.className = "note";
-        note.textContent = e.note;
-        div.appendChild(note);
-      }
       list.appendChild(div);
     });
   }
@@ -313,21 +283,17 @@
   async function persist() {
     const { iv, data } = await encryptVault(state.entries, state.vaultKey);
     const path = "vaults/" + await sha256Hex(state.mainEmail);
-    const blob = {
+    await cloudPut(path, {
       v: 1,
       iter: ITER,
       salt: b64(state.salt),
       iv,
       data,
       updatedAt: new Date().toISOString()
-    };
-    await cloudPut(path, blob);
-    try {
-      localStorage.setItem("acceso:lastEmail", state.mainEmail);
-    } catch (_) {}
+    });
+    await saveSession();
   }
 
-  // Al tipear el correo, checar si ya hay vault (para mostrar confirm solo en 1ª vez)
   let checkTimer = null;
   $("mainEmail").addEventListener("input", () => {
     clearTimeout(checkTimer);
@@ -338,13 +304,10 @@
         return;
       }
       try {
-        const path = "vaults/" + await sha256Hex(email);
-        const blob = await cloudGet(path);
+        const blob = await cloudGet("vaults/" + await sha256Hex(email));
         if (!blob) $("confirmWrap").classList.remove("hidden");
         else $("confirmWrap").classList.add("hidden");
-      } catch (_) {
-        /* silencios: deja sin confirm */
-      }
+      } catch (_) {}
     }, 400);
   });
 
@@ -363,15 +326,11 @@
     try {
       const path = "vaults/" + await sha256Hex(email);
       const blob = await cloudGet(path);
-
       if (!blob) {
-        // Primera vez
-        if (!$("confirmWrap").classList.contains("hidden")) {
-          if (pass !== pass2) {
-            setMsg($("lockMsg"), "Las claves maestras no coinciden", "err");
-            btn.disabled = false;
-            return;
-          }
+        if (!$("confirmWrap").classList.contains("hidden") && pass !== pass2) {
+          setMsg($("lockMsg"), "Las claves no coinciden", "err");
+          btn.disabled = false;
+          return;
         }
         const salt = crypto.getRandomValues(new Uint8Array(16));
         const key = await deriveKey(pass, salt);
@@ -380,7 +339,6 @@
         state.salt = salt;
         state.entries = [];
         await persist();
-        setMsg($("lockMsg"), "Caja creada ✓");
         showVault();
       } else {
         const salt = unb64(blob.salt);
@@ -397,6 +355,7 @@
         state.vaultKey = key;
         state.salt = salt;
         state.entries = entries;
+        await saveSession();
         showVault();
       }
     } catch (err) {
@@ -410,7 +369,6 @@
     ev.preventDefault();
     const email = $("entryEmail").value.trim();
     const pass = $("entryPass").value;
-    const note = $("entryNote").value.trim();
     if (!email || !pass) {
       setMsg($("addMsg"), "Falta correo o contraseña", "err");
       return;
@@ -419,18 +377,27 @@
     btn.disabled = true;
     setMsg($("addMsg"), "Guardando…");
     try {
+      // Refresh from cloud first so other devices stay in sync
+      try {
+        const path = "vaults/" + await sha256Hex(state.mainEmail);
+        const blob = await cloudGet(path);
+        if (blob) {
+          const fresh = await decryptVault(blob, state.vaultKey);
+          state.entries = fresh;
+          if (blob.salt) state.salt = unb64(blob.salt);
+        }
+      } catch (_) {}
       state.entries.push({
         id: uid(),
         email,
         pass,
-        note,
+        note: "",
         created: new Date().toISOString()
       });
       await persist();
       $("entryEmail").value = "";
       $("entryPass").value = "";
-      $("entryNote").value = "";
-      setMsg($("addMsg"), "Guardado en la nube ✓");
+      setMsg($("addMsg"), "Guardado ✓");
       renderList();
     } catch (err) {
       state.entries.pop();
@@ -440,16 +407,36 @@
     }
   });
 
-  $("btnLockNow").addEventListener("click", () => {
+  (async function bootApp() {
+    try {
+      const sess = await loadSession();
+      if (sess) {
+        state.mainEmail = sess.email;
+        state.vaultKey = sess.key;
+        state.salt = sess.salt;
+        const path = "vaults/" + await sha256Hex(state.mainEmail);
+        const blob = await cloudGet(path);
+        if (blob) {
+          try {
+            state.entries = await decryptVault(blob, state.vaultKey);
+            if (blob.salt) state.salt = unb64(blob.salt);
+            showVault();
+            return;
+          } catch (_) {
+            clearSession();
+          }
+        } else {
+          // Session exists but no cloud vault yet — still enter empty vault
+          state.entries = [];
+          showVault();
+          return;
+        }
+      }
+    } catch (_) {
+      clearSession();
+    }
     showLock();
-    setMsg($("lockMsg"), "Caja cerrada");
-  });
-
-  // Prefill last email
-  try {
-    const last = localStorage.getItem("acceso:lastEmail");
-    if (last) $("mainEmail").value = last;
-  } catch (_) {}
+  })();
 })();
 </script>
 </body>
